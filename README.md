@@ -22,7 +22,19 @@ npm run render    # production complète du Showreel → renders/
 | `npm run verify -- <mp4>` | Contrôle qualité d'un fichier (frames comptées réellement) |
 | `npm run deliver -- <mp4>` | Publie MP4 + rapport + planche en GitHub Release (hors historique Git) |
 
-Composition par défaut : `Showreel`. Composition de validation technique : `PipelineCheck`.
+Composition par défaut : `Showreel` (storyboard : [`docs/STORYBOARD.md`](docs/STORYBOARD.md)). Composition de validation technique : `PipelineCheck`.
+
+## Showreel « MAKE YOUR BRAND MOVE »
+
+| Élément | Source |
+|---|---|
+| Animation (8 scènes, 30 temps) | `src/Showreel.tsx` → `src/scenes/*` — chaque propriété est une fonction pure de la frame (équivalent `seek(t)`) |
+| Grille musicale | `src/showreel/timing.ts` (120 BPM, 1 temps = 30 frames) · géométrie des relais : `src/showreel/layout.ts` |
+| Bande-son originale | `src/audio/soundtrack.html` — Web Audio API / `OfflineAudioContext`, rendue via Playwright, masterisée par FFmpeg (−14 LUFS, −1 dBTP). Ouvrable seule dans un navigateur (écoute + téléchargement WAV) |
+| Logo officiel | `public/assets/logo-business-propulseur.webp` (fond blanc retiré par `scripts/tools/key-logo.py`, dessin intact) — original : `public/assets/source/` |
+| Contrôle qualité | `npm run sheet` → `previews/Showreel.sheet.jpg` (1 frame par temps) · `npm run sheet -- Showreel --frames=0,899` (planche de travail) |
+
+Boucle parfaite : la frame 899 est identique pixel pour pixel à la frame 0 (bloc électrique 160 px centré).
 
 ## Architecture
 
@@ -53,9 +65,11 @@ previews/                    planches de contrôle (seules les *.sheet.jpg sont 
 ## Règles de production
 
 - **Logo** : uniquement le logo officiel déposé dans `public/assets/` et déclaré dans `src/brand/assets.ts`. Jamais de logo inventé ou redessiné — sans fichier, `<BrandLogo>` ne rend rien.
-- **Motion blur sélectif** (`<VelocityBlur>`) : flou directionnel calculé sur la vitesse réelle de chaque élément (obturateur 180°), **un seul rendu par frame**, désactivé sous 0,25 px. Le multi-échantillonnage (`<SampledMotionBlur>`) est réservé aux plans qui le justifient.
+- **Motion blur sélectif** (`<VelocityBlur>`) : flou directionnel calculé sur la vitesse réelle de chaque élément (obturateur 180°), **un seul rendu par frame**, désactivé sous 0,25 px — le texte immobile reste parfaitement net. Le multi-échantillonnage (`<SampledMotionBlur>`) reste disponible pour un plan qui le justifierait ; il n'est pas utilisé dans le Showreel.
+- **Profondeur de champ** : flou proportionnel à la distance Z sur les vignettes qui arrivent de la profondeur (S06).
+- **3D** : monde CSS 3D (`<Box3D>`) — les cartes d'interface s'extrudent réellement en volumes ; net, léger et sans GPU. Three.js reste disponible pour une séquence qui l'exigerait.
 - **Performances CPU (pas de GPU)** : privilégier gradients, transforms et SVG ; limiter les `filter: blur()` plein écran. Three.js rendu en WebGL logiciel (SwiftShader) uniquement sur les séquences 3D.
-- **Audio** : sound design synthétisé de façon déterministe (aucun droit tiers). Musique uniquement si fichier licencié fourni.
+- **Audio** : musique et sound design composés par synthèse (aucun échantillon ni droit tiers). Le rendu Web Audio de Chromium est reproductible à ±1e‑6 près (−125 dB, inaudible : arrondis de la réverbe à convolution) ; le WAV masterisé est régénéré à chaque rendu.
 - **Vérification** : un rendu n'est déclaré terminé qu'après contrôle ffprobe conforme (`*.report.json`).
 - **Environnement cloud éphémère** : livrer chaque rendu final (`npm run deliver` ou envoi direct) avant la fin de session. Aucun MP4 dans l'historique Git.
 

@@ -8,21 +8,25 @@ import {existsSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 import path from 'node:path';
 import {ENTRY} from './lib/spec.mjs';
 
-const id = process.argv[2] ?? 'Showreel';
+const id = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'Showreel';
+// --frames=12,48,96 : planche de travail sur des frames choisies (→ previews/<id>-work.jpg)
+const custom = process.argv.find((a) => a.startsWith('--frames='))?.slice(9).split(',').map(Number);
 const COUNT = 30, COLS = 6, TW = 640, TH = 360;
 const fps = 60;
 const tc = (f) => `${String(Math.floor(f / fps)).padStart(2, '0')}s${String(f % fps).padStart(2, '0')}f`;
 
 const km = JSON.parse(readFileSync('src/keymoments.json', 'utf8'))[id] ?? [];
-const moments = km.length
+const moments = custom
+  ? custom.map((frame) => ({frame, label: ''}))
+  : km.length
   ? km
   : Array.from({length: COUNT}, (_, i) => ({frame: Math.round((i * 899) / (COUNT - 1)), label: ''}));
-if (moments.length !== COUNT) console.warn(`! ${moments.length} temps forts définis (30 attendus).`);
+if (!custom && moments.length !== COUNT) console.warn(`! ${moments.length} temps forts définis (30 attendus).`);
 
-const dir = `previews/${id}`;
+const dir = custom ? `previews/${id}-work` : `previews/${id}`;
 rmSync(dir, {recursive: true, force: true});
 mkdirSync(dir, {recursive: true});
-execFileSync('node', ['scripts/build-audio.mjs', id], {stdio: 'inherit'});
+if (!custom) execFileSync('node', ['scripts/build-audio.mjs', id], {stdio: 'inherit'});
 
 const serveUrl = await bundle({entryPoint: path.resolve(ENTRY)});
 const browser = [process.env.REMOTION_BROWSER, '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell'].find((p) => p && existsSync(p));
@@ -42,7 +46,7 @@ for (const [i, m] of moments.entries()) {
 }
 await puppeteerInstance.close({silent: true});
 
-const out = `previews/${id}.sheet.jpg`;
+const out = custom ? `previews/${id}-work.jpg` : `previews/${id}.sheet.jpg`;
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-pattern_type', 'glob', '-i', `${dir}/*.thumb.png`, '-vf',
   `tile=${COLS}x${Math.ceil(moments.length / COLS)}:margin=24:padding=12:color=0x081426`, '-frames:v', '1', '-q:v', '3', out]);
 console.log(`\n✓ Planche : ${out}`);

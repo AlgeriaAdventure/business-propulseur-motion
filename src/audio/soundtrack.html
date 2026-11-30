@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Business Propulseur — Bande-son</title>
+<style>
+  :root { --deep:#10233D; --off:#F5F7FA; --electric:#246BFD; --turquoise:#18C8B8; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--deep); color:var(--off); font:500 16px/1.5 Inter, system-ui, sans-serif; }
+  main { max-width:560px; padding:32px 16px; }
+  h1 { font-size:28px; margin:0 0 8px; letter-spacing:-0.02em; }
+  p { opacity:.75; margin:0 0 20px; }
+  button { font:600 16px Inter, system-ui, sans-serif; padding:12px 20px; border:0; border-radius:10px; background:var(--electric); color:var(--off); cursor:pointer; margin-right:8px; }
+  button.alt { background:var(--turquoise); color:var(--deep); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bande-son originale — 15 s · 120 BPM</h1>
+  <p>Composée et rendue de façon déterministe avec la Web Audio API (OfflineAudioContext). Aucun échantillon externe.</p>
+  <button id="play">Écouter</button><button id="dl" class="alt">Télécharger le WAV</button>
+</main>
+<script>
+/* ===================================================================================
+   BUSINESS PROPULSEUR — SOUNDTRACK
+   Grille : 120 BPM · 1 temps = 0,5 s · 30 temps · Ré mineur (Dm – B♭ – F – C).
+   Synchronisation : chaque événement est placé sur la grille des scènes du storyboard.
+   =================================================================================== */
+const SR = 48000, DUR = 15, BEAT = 0.5;
+const bt = (n) => (n - 1) * BEAT;           // temps n → secondes
+const fr = (frame) => frame / 60;           // frame → secondes
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+async function renderSoundtrack() {
+  const ctx = new OfflineAudioContext(2, SR * DUR, SR);
+  const rand = rng(2027);
+
+  // ---------- Bus & master ----------
+  const master = ctx.createGain(); master.gain.value = 0.9;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.16; comp.knee.value = 8;
+  master.connect(comp).connect(ctx.destination);
+
+  const drums = ctx.createGain(); drums.gain.value = 1; drums.connect(master);
+  const music = ctx.createGain(); music.gain.value = 1; music.connect(master);     // sidechainé par le kick
+  const fx = ctx.createGain(); fx.gain.value = 1; fx.connect(master);
+
+  // Réverbe : réponse impulsionnelle générée (bruit décroissant, stéréo décorrélée)
+  const irLen = Math.floor(SR * 2.2), ir = ctx.createBuffer(2, irLen, SR);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < irLen; i++) d[i] = (rand() * 2 - 1) * Math.pow(1 - i / irLen, 3.2); }
+  const verb = ctx.createConvolver(); verb.buffer = ir;
+  const verbIn = ctx.createGain(); verbIn.gain.value = 0.35; verbIn.connect(verb).connect(master);
+
+  // Delay pointé (3/16) pour l'arpège
+  const delay = ctx.createDelay(1); delay.delayTime.value = 0.375;
+  const fb = ctx.createGain(); fb.gain.value = 0.32;
+  const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 3200;
+  const delayOut = ctx.createGain(); delayOut.gain.value = 0.35;
+  delay.connect(dlp).connect(fb).connect(delay); dlp.connect(delayOut).connect(music);
+
+  const noise = (sec) => { const b = ctx.createBuffer(2, Math.max(1, Math.floor(SR * sec)), SR); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1; } return b; };
+  const NOISE = noise(2.5);
+  const src = (t, dur) => { const s = ctx.createBufferSource(); s.buffer = NOISE; s.start(t, rand() * 0.5, dur + 0.05); return s; };
+  const env = (t, peak, a, d, curve = 'exp') => { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); if (curve === 'exp') g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); else g.gain.linearRampToValueAtTime(0, t + a + d); return g; };
+  const pan = (v) => { const p = ctx.createStereoPanner(); p.pan.value = v; return p; };
+
+  // ---------- Batterie ----------
+  function kick(t, amp = 0.95) {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.12);
+    const g = env(t, amp, 0.002, 0.42); o.connect(g).connect(drums); o.start(t); o.stop(t + 0.5);
+    const n = src(t, 0.02), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+    n.connect(hp).connect(env(t, 0.22, 0.001, 0.012)).connect(drums);
+    // sidechain : la musique respire sous le kick
+    music.gain.setValueAtTime(0.32, t); music.gain.linearRampToValueAtTime(1, t + 0.24);
+  }
+  function clap(t, amp = 0.32) {
+    [0, 0.011, 0.023].forEach((o, i) => {
+      const n = src(t + o, 0.2), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.9;
+      const g = env(t + o, amp * (i === 2 ? 1 : 0.6), 0.001, i === 2 ? 0.17 : 0.03);
+      n.connect(bp).connect(g); g.connect(drums); g.connect(verbIn);
+    });
+  }
+  function hat(t, amp = 0.1, open = false, p = 0.2) {
+    const n = src(t, open ? 0.3 : 0.06), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7500;
+    n.connect(hp).connect(env(t, amp, 0.001, open ? 0.2 : 0.035)).connect(pan(p)).connect(drums);
+  }
+  function tom(t, f0 = 110, amp = 0.55) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.25);
+    const g = env(t, amp, 0.002, 0.3); o.connect(g); g.connect(drums); g.connect(verbIn); o.start(t); o.stop(t + 0.4);
+  }
+
+  // ---------- Harmonie ----------
+  const BARS = [
+    {chord: [50, 53, 57, 62], bass: 38}, // Dm
+    {chord: [46, 50, 53, 58], bass: 34}, // B♭
+    {chord: [53, 57, 60, 65], bass: 41}, // F
+    {chord: [48, 52, 55, 60], bass: 36}, // C
+    {chord: [50, 53, 57, 62], bass: 38}, // Dm
+    {chord: [46, 50, 53, 58], bass: 34}, // B♭
+    {chord: [53, 57, 60, 65], bass: 41}, // F (révélation)
+    {chord: [48, 52, 55, 60], bass: 36}, // C → boucle
+  ];
+  function pad(t, dur, notes, amp, bright) {
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.6;
+    lp.frequency.setValueAtTime(bright * 0.45, t); lp.frequency.linearRampToValueAtTime(bright, t + dur * 0.8);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 0.25); g.gain.setValueAtTime(amp, t + dur - 0.12); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g); g.connect(music); g.connect(verbIn);
+    notes.forEach((m, i) => [-7, 7].forEach((det) => {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det + (i % 2 ? 3 : -3);
+      const p = pan(det < 0 ? -0.35 : 0.35); o.connect(p).connect(lp); o.start(t); o.stop(t + dur + 0.05);
+    }));
+  }
+  function bass(t, m, dur = 0.22, amp = 0.3) {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m);
+    const s = ctx.createOscillator(); s.type = 'sine'; s.frequency.value = mtof(m - 12);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + dur);
+    const g = env(t, amp, 0.004, dur, 'lin'), gs = env(t, amp * 1.1, 0.004, dur, 'lin');
+    o.connect(lp).connect(g).connect(music); s.connect(gs).connect(music);
+    o.start(t); s.start(t); o.stop(t + dur + 0.05); s.stop(t + dur + 0.05);
+  }
+  function pluck(t, m, amp = 0.07) {
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = mtof(m);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(4200, t); lp.frequency.exponentialRampToValueAtTime(600, t + 0.14);
+    const g = env(t, amp, 0.002, 0.16); o.connect(lp).connect(g); g.connect(music); g.connect(delay); o.start(t); o.stop(t + 0.2);
+  }
+
+  // ---------- Sound design ----------
+  function whoosh(t0, t1, amp = 0.5, from = -0.8, to = 0.8) {
+    const d = t1 - t0, n = src(t0, d + 0.2), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(250, t0); bp.frequency.exponentialRampToValueAtTime(5200, t1); bp.frequency.exponentialRampToValueAtTime(900, t1 + 0.18);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(amp, t1); g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.22);
+    const p = ctx.createStereoPanner(); p.pan.setValueAtTime(from, t0); p.pan.linearRampToValueAtTime(to, t1 + 0.2);
+    n.connect(bp).connect(g).connect(p); p.connect(fx); p.connect(verbIn);
+  }
+  function impact(t, amp = 0.7, low = 85) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(low, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.7);
+    const g = env(t, amp, 0.002, 0.8); o.connect(g).connect(fx); o.start(t); o.stop(t + 0.9);
+    const n = src(t, 0.6), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600;
+    const gn = env(t, amp * 0.45, 0.001, 0.35); n.connect(lp).connect(gn); gn.connect(fx); gn.connect(verbIn);
+  }
+  function crash(t, amp = 0.18) {
+    const n = src(t, 2.2), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5000;
+    const g = env(t, amp, 0.002, 1.8); n.connect(hp).connect(g); g.connect(fx); g.connect(verbIn);
+  }
+  function sub(t, amp = 0.6, dur = 1.4) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(62, t); o.frequency.exponentialRampToValueAtTime(31, t + dur);
+    const g = env(t, amp, 0.01, dur); o.connect(g).connect(fx); o.start(t); o.stop(t + dur + 0.1);
+  }
+  function tick(t, f0 = 2600, amp = 0.12, p = 0) {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f0;
+    const g = env(t, amp, 0.001, 0.035); o.connect(g).connect(pan(p)).connect(fx); o.start(t); o.stop(t + 0.06);
+  }
+  function key(t, amp = 0.06) {
+    const n = src(t, 0.02), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3800; bp.Q.value = 2;
+    n.connect(bp).connect(env(t, amp, 0.001, 0.018)).connect(pan(0.3)).connect(fx);
+  }
+  function chime(t, amp = 0.09) {
+    [[88, 0], [93, 0.09]].forEach(([m, o]) => {
+      const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.value = mtof(m);
+      const g = env(t + o, amp, 0.003, 0.5); osc.connect(g); g.connect(fx); g.connect(verbIn); osc.start(t + o); osc.stop(t + o + 0.6);
+    });
+  }
+  function shimmer(t, notes, amp = 0.05, dur = 2.4) {
+    notes.forEach((m, i) => {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m);
+      const g = env(t + i * 0.04, amp, 0.02, dur); o.connect(pan(i % 2 ? 0.5 : -0.5)).connect(g); g.connect(fx); g.connect(verbIn);
+      o.start(t + i * 0.04); o.stop(t + dur + 0.3);
+    });
+  }
+  function riser(t0, t1, amp = 0.3) {
+    const d = t1 - t0, n = src(t0, d), hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.Q.value = 0.8;
+    hp.frequency.setValueAtTime(300, t0); hp.frequency.exponentialRampToValueAtTime(9000, t1);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(amp, t1 - 0.01); g.gain.linearRampToValueAtTime(0, t1);
+    n.connect(hp).connect(g); g.connect(fx); g.connect(verbIn);
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(mtof(50), t0); o.frequency.exponentialRampToValueAtTime(mtof(74), t1);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t0); lp.frequency.exponentialRampToValueAtTime(5000, t1);
+    const go = ctx.createGain(); go.gain.setValueAtTime(0.0001, t0); go.gain.exponentialRampToValueAtTime(amp * 0.22, t1 - 0.01); go.gain.linearRampToValueAtTime(0, t1);
+    o.connect(lp).connect(go).connect(fx); o.start(t0); o.stop(t1 + 0.02);
+  }
+  function swell(t0, t1, amp = 0.22) {
+    const n = src(t0, t1 - t0), lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(500, t0); lp.frequency.exponentialRampToValueAtTime(7000, t1);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(amp, t1 - 0.005); g.gain.linearRampToValueAtTime(0, t1);
+    n.connect(lp).connect(g).connect(fx);
+  }
+
+  // =================== ARRANGEMENT ===================
+  // Kick sur chaque temps (30), clap sur 2 et 4 dès la scène 2.
+  for (let n = 1; n <= 30; n++) kick(bt(n), n === 25 ? 1 : 0.9);
+  for (let n = 5; n <= 30; n++) if (n % 2 === 0 && n !== 24) clap(bt(n), n >= 25 ? 0.26 : 0.3);
+  // Hi-hats : croches à contretemps dès S02, doubles-croches en S05–S06.
+  for (let n = 5; n <= 30; n++) {
+    if (n === 24) continue;
+    hat(bt(n) + 0.25, 0.1, n % 4 === 0, 0.25);
+    if (n >= 17 && n <= 23) { hat(bt(n) + 0.125, 0.05, false, -0.25); hat(bt(n) + 0.375, 0.05, false, -0.25); }
+  }
+  // Harmonie par mesure
+  BARS.forEach((b, i) => {
+    const t = i * 2, dur = i === 7 ? 1 : 2;
+    pad(t, dur, b.chord, i === 6 ? 0.05 : 0.038, i >= 6 ? 3200 : 2200);
+    for (let k = 0; k < dur * 2; k++) { if (i === 5 && k === 3) continue; bass(t + k * 0.5 + 0.25, b.bass + 12, 0.22, i === 0 && k === 0 ? 0 : 0.26); }
+    if (i >= 2 && i <= 5) {
+      const arp = [b.chord[0] + 12, b.chord[1] + 12, b.chord[2] + 12, b.chord[3] + 12, b.chord[2] + 12, b.chord[1] + 12];
+      for (let k = 0; k < 16; k++) { if (i === 5 && k >= 12) break; pluck(t + k * 0.125, arp[k % arp.length], 0.06); }
+    }
+  });
+
+  // ---- S01 accroche ----
+  impact(0, 0.75, 95); sub(0, 0.55, 1.2);
+  whoosh(0.32, fr(30), 0.32);                 // la bande envahit le cadre
+  tick(fr(86), 1800, 0.14);                   // le point corail se pose
+  whoosh(fr(92), fr(118), 0.45);              // volet → identité
+  // ---- S02 identité ----
+  impact(bt(5), 0.5, 80);
+  [122, 126, 132, 134].forEach((f, i) => tick(fr(f), 3000 + i * 200, 0.06, -0.3 + i * 0.2));
+  [148, 151, 154, 157, 160, 163].forEach((f, i) => tick(fr(f), 2200 + i * 150, 0.05, i % 2 ? 0.4 : -0.4));
+  [176, 181, 186, 191].forEach((f, i) => tick(fr(f), 1600 + i * 260, 0.09, -0.45 + i * 0.3));
+  whoosh(fr(214), fr(240), 0.5, 0.6, -0.4);  // pastille corail → affiche
+  // ---- S03 publicité ----
+  impact(bt(9), 0.55, 85);
+  tom(fr(272), 70, 0.5);                      // la canette se pose
+  tick(fr(300), 1200, 0.12); tick(fr(303), 1800, 0.08);   // pastille NOUVEAU
+  whoosh(fr(322), fr(356), 0.48, 0.5, -0.6); // recadrage vers le post
+  // ---- S04 visibilité ----
+  impact(bt(13), 0.5, 80);
+  for (let i = 0; i < 12; i++) key(fr(384 + i * 3 + 3), 0.05);
+  [390, 405, 420, 435, 450].forEach((f) => tick(fr(f + 6), 2400, 0.06, 0.45));
+  tick(fr(422), 1400, 0.12); tick(fr(424), 2100, 0.08);   // cœur
+  chime(fr(438));                                         // notification
+  riser(bt(15), bt(17) - 0.02, 0.18); whoosh(fr(452), bt(17), 0.5);
+  // ---- S05 2D → 3D ----
+  impact(bt(17), 0.85, 70); sub(bt(17), 0.6, 1.6); crash(bt(17), 0.12);
+  tom(fr(512), 95, 0.45); tom(fr(542), 82, 0.45); tom(fr(572), 70, 0.5);
+  whoosh(fr(578), fr(606), 0.55, -0.5, 0.5);
+  // ---- S06 impact ----
+  impact(bt(21), 0.6, 80); crash(bt(21), 0.1);
+  riser(bt(21), fr(712), 0.32);
+  [bt(22), bt(22) + 0.25, bt(23)].forEach((t) => impact(t, 0.4, 110));
+  for (let k = 0; k < 12; k++) clap(bt(23) + k * (k < 6 ? 0.083 : 0.0625) , 0.12 + k * 0.012); // roulement qui accélère
+  swell(fr(690), fr(714), 0.28);
+  // ---- S07 révélation : impact de marque ----
+  impact(bt(25), 1.0, 60); sub(bt(25), 0.75, 2.0); crash(bt(25), 0.22);
+  shimmer(bt(25) + 0.02, [77, 81, 84, 89], 0.045, 2.6);
+  tick(fr(750), 2800, 0.07); tick(fr(760), 3100, 0.07); tick(fr(782), 1900, 0.09); tick(fr(808), 2600, 0.07);
+  // ---- S08 boucle ----
+  whoosh(fr(834), fr(852), 0.3, 0.6, -0.2);
+  whoosh(fr(856), fr(878), 0.42, 0.3, 0);
+  tick(fr(878), 1500, 0.12);
+  swell(14.62, 15.0, 0.18);                    // aspiration vers la frame 0
+
+  return ctx.startRendering();
+}
+
+function toWavFloat32(buf) {
+  const n = buf.length, ch = buf.numberOfChannels, bytes = n * ch * 4, ab = new ArrayBuffer(44 + bytes), v = new DataView(ab);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 3, true);
+  v.setUint16(22, ch, true); v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * ch * 4, true); v.setUint16(32, ch * 4, true); v.setUint16(34, 32, true);
+  w(36, 'data'); v.setUint32(40, bytes, true);
+  const chans = [...Array(ch)].map((_, c) => buf.getChannelData(c));
+  let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { v.setFloat32(o, chans[c][i], true); o += 4; }
+  return ab;
+}
+
+/** Point d'entrée du pipeline (Playwright) : renvoie le WAV en base64. */
+window.renderSoundtrackBase64 = async () => {
+  const bytes = new Uint8Array(toWavFloat32(await renderSoundtrack()));
+  let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+// Interface locale (ouverture directe du fichier dans un navigateur)
+let cached;
+const get = async () => (cached ??= await renderSoundtrack());
+document.getElementById('play').onclick = async () => { const ac = new AudioContext(); const s = ac.createBufferSource(); s.buffer = await get(); s.connect(ac.destination); s.start(); };
+document.getElementById('dl').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toWavFloat32(await get())], {type: 'audio/wav'})); a.download = 'business-propulseur-soundtrack.wav'; a.click(); };
+</script>
+</body>
+</html>

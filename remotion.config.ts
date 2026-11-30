@@ -15,6 +15,7 @@ Config.setCodec('h264');
 Config.setPixelFormat('yuv420p');
 Config.setColorSpace('bt709');
 Config.setCrf(16);
+Config.setX264Preset('slow'); // préréglage haute qualité
 Config.setAudioCodec('aac');
 Config.setAudioBitrate('320k');
 Config.setEnforceAudioTrack(true);

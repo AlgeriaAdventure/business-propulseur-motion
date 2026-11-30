@@ -1,4 +1,126 @@
 {
   "_doc": "30 temps forts par composition pour la planche de contrôle (frame 0-899 + libellé). Absent = 30 frames réparties uniformément.",
-  "PipelineCheck": []
+  "PipelineCheck": [],
+  "Showreel": [
+    {
+      "frame": 0,
+      "label": "T1"
+    },
+    {
+      "frame": 30,
+      "label": "T2"
+    },
+    {
+      "frame": 60,
+      "label": "T3"
+    },
+    {
+      "frame": 90,
+      "label": "T4"
+    },
+    {
+      "frame": 120,
+      "label": "T5"
+    },
+    {
+      "frame": 150,
+      "label": "T6"
+    },
+    {
+      "frame": 180,
+      "label": "T7"
+    },
+    {
+      "frame": 210,
+      "label": "T8"
+    },
+    {
+      "frame": 240,
+      "label": "T9"
+    },
+    {
+      "frame": 270,
+      "label": "T10"
+    },
+    {
+      "frame": 300,
+      "label": "T11"
+    },
+    {
+      "frame": 330,
+      "label": "T12"
+    },
+    {
+      "frame": 360,
+      "label": "T13"
+    },
+    {
+      "frame": 390,
+      "label": "T14"
+    },
+    {
+      "frame": 420,
+      "label": "T15"
+    },
+    {
+      "frame": 450,
+      "label": "T16"
+    },
+    {
+      "frame": 480,
+      "label": "T17"
+    },
+    {
+      "frame": 510,
+      "label": "T18"
+    },
+    {
+      "frame": 540,
+      "label": "T19"
+    },
+    {
+      "frame": 570,
+      "label": "T20"
+    },
+    {
+      "frame": 600,
+      "label": "T21"
+    },
+    {
+      "frame": 630,
+      "label": "T22"
+    },
+    {
+      "frame": 660,
+      "label": "T23"
+    },
+    {
+      "frame": 690,
+      "label": "T24"
+    },
+    {
+      "frame": 720,
+      "label": "T25"
+    },
+    {
+      "frame": 750,
+      "label": "T26"
+    },
+    {
+      "frame": 780,
+      "label": "T27"
+    },
+    {
+      "frame": 810,
+      "label": "T28"
+    },
+    {
+      "frame": 840,
+      "label": "T29"
+    },
+    {
+      "frame": 870,
+      "label": "T30"
+    }
+  ]
 }
