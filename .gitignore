@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+# Exports vidéo : jamais dans Git (récupération via `npm run deliver`)
+renders/*
+!renders/.gitkeep
+!renders/README.md
+# Planches de contrôle : seules les planches finales (*.sheet.jpg) sont versionnées
+previews/*
+!previews/.gitkeep
+!previews/*.sheet.jpg
+# Audio généré par scripts/build-audio.mjs (reproductible)
+public/audio/generated/
+.remotion/
+out/
+previews/PipelineCheck.sheet.jpg

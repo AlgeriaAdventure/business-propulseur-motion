@@ -1,0 +1,22 @@
+{
+  "_doc": "Feuille de mixage par composition. t en secondes. sfx ∈ whoosh|whooshLong|impact|riser|sub|tick|shimmer. music = fichier licencié dans public/audio/music/ (null = sound design seul).",
+  "PipelineCheck": {
+    "music": null,
+    "musicGainDb": -8,
+    "targetLufs": -14,
+    "cues": [
+      {"t": 0.05, "sfx": "sub", "gainDb": -4},
+      {"t": 0.35, "sfx": "whoosh", "gainDb": -6},
+      {"t": 0.9, "sfx": "impact", "gainDb": -3},
+      {"t": 4.25, "sfx": "riser", "gainDb": -8},
+      {"t": 4.7, "sfx": "whooshLong", "gainDb": -4},
+      {"t": 5.0, "sfx": "impact", "gainDb": -5},
+      {"t": 9.7, "sfx": "whooshLong", "gainDb": -4},
+      {"t": 10.25, "sfx": "tick", "gainDb": -10},
+      {"t": 10.45, "sfx": "tick", "gainDb": -12},
+      {"t": 12.6, "sfx": "riser", "gainDb": -9},
+      {"t": 13.5, "sfx": "impact", "gainDb": -2},
+      {"t": 13.5, "sfx": "shimmer", "gainDb": -10}
+    ]
+  }
+}
