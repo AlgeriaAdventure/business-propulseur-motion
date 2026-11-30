@@ -18,10 +18,12 @@ export const verify = (file) => {
     ['FPS', num / den, SPEC.fps],
     ['Frames (comptées)', Number(v?.nb_read_frames), SPEC.frames],
     ['Format pixel', v?.pix_fmt, SPEC.pixFmt],
-    ['Durée (s)', Number(Number(probe.format.duration).toFixed(3)), SPEC.duration],
+    ['Durée vidéo (s)', Number(Number(v?.duration).toFixed(3)), SPEC.duration],
+    ['Durée audio (s)', Number(Number(a?.duration ?? 0).toFixed(3)), SPEC.duration],
     ['Codec audio', a?.codec_name ?? 'aucun', SPEC.acodec],
   ];
-  const results = checks.map(([label, got, want]) => ({label, got, want, pass: label.startsWith('Durée') ? Math.abs(got - want) <= 0.02 : got === want}));
+  const results = checks.map(([label, got, want]) => ({label, got, want, // Vidéo : exacte à la frame près. Audio : tolérance d'une trame AAC (1024 échantillons ≈ 21 ms).
+    pass: label === 'Durée vidéo (s)' ? Math.abs(got - want) < 1 / SPEC.fps / 2 : label === 'Durée audio (s)' ? got >= want && got - want <= 0.025 : got === want}));
   const report = {
     file,
     sizeMB: Number((statSync(file).size / 1e6).toFixed(2)),
