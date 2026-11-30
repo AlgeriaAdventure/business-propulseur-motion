@@ -122,5 +122,127 @@
       "frame": 870,
       "label": "T30"
     }
+  ],
+  "NouvelleDimension": [
+    {
+      "frame": 0,
+      "label": "S01 entrée du Signal"
+    },
+    {
+      "frame": 40,
+      "label": "S01 écriture"
+    },
+    {
+      "frame": 100,
+      "label": "S01 boucle"
+    },
+    {
+      "frame": 150,
+      "label": "S01 « vue. »"
+    },
+    {
+      "frame": 200,
+      "label": "S01→02 anneau"
+    },
+    {
+      "frame": 250,
+      "label": "S02 portail"
+    },
+    {
+      "frame": 330,
+      "label": "S02 promesse"
+    },
+    {
+      "frame": 420,
+      "label": "S02 hold"
+    },
+    {
+      "frame": 470,
+      "label": "S02→03 filé"
+    },
+    {
+      "frame": 520,
+      "label": "S03 stratégie"
+    },
+    {
+      "frame": 590,
+      "label": "S03 iris"
+    },
+    {
+      "frame": 640,
+      "label": "S03 identité"
+    },
+    {
+      "frame": 700,
+      "label": "S03 création"
+    },
+    {
+      "frame": 770,
+      "label": "S03→04 bascule 3D"
+    },
+    {
+      "frame": 820,
+      "label": "S04 vidéo"
+    },
+    {
+      "frame": 880,
+      "label": "S04 format vertical"
+    },
+    {
+      "frame": 920,
+      "label": "S04 réseaux"
+    },
+    {
+      "frame": 960,
+      "label": "S04 chargement"
+    },
+    {
+      "frame": 1000,
+      "label": "S04 raccord web"
+    },
+    {
+      "frame": 1050,
+      "label": "S04 clic CTA"
+    },
+    {
+      "frame": 1170,
+      "label": "S05 orbite"
+    },
+    {
+      "frame": 1240,
+      "label": "S05 créativité"
+    },
+    {
+      "frame": 1300,
+      "label": "S05 expertise"
+    },
+    {
+      "frame": 1360,
+      "label": "S05 convergence"
+    },
+    {
+      "frame": 1400,
+      "label": "S05 naissance"
+    },
+    {
+      "frame": 1460,
+      "label": "S05 hélice"
+    },
+    {
+      "frame": 1500,
+      "label": "S06 portail"
+    },
+    {
+      "frame": 1550,
+      "label": "S06 logo"
+    },
+    {
+      "frame": 1640,
+      "label": "S06 CTA"
+    },
+    {
+      "frame": 1799,
+      "label": "S06 fin"
+    }
   ]
 }

@@ -18,7 +18,7 @@ const r = spawnSync('npx', ['remotion', 'render', ENTRY, id, out, '--log=info'],
 if (r.status !== 0) { console.error('Rendu échoué.'); process.exit(1); }
 const seconds = Math.round((Date.now() - t0) / 1000);
 
-const report = {composition: id, renderSeconds: seconds, ...verify(out)};
+const report = {composition: id, renderSeconds: seconds, ...verify(out, id)};
 writeFileSync(out.replace(/\.mp4$/, '.report.json'), JSON.stringify(report, null, 2));
 for (const c of report.checks) console.log(`  ${c.pass ? '✓' : '✗'} ${c.label.padEnd(18)} ${c.got}`);
 console.log(report.pass ? `\nVÉRIFIÉ ✓ ${out} (${report.sizeMB} Mo, rendu ${seconds}s)` : `\nNON CONFORME ✗ ${out}`);

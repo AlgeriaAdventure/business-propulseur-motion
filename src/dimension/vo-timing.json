@@ -1,0 +1,343 @@
+{
+ "lines": [
+  {
+   "id": "L1",
+   "text": "Votre entreprise mérite d'être vue, reconnue et choisie.",
+   "start": 0.3,
+   "duration": 2.954,
+   "end": 3.254
+  },
+  {
+   "id": "L2",
+   "text": "Avec Business Propulseur, donnez une nouvelle dimension à votre communication.",
+   "start": 3.85,
+   "duration": 3.897,
+   "end": 7.747
+  },
+  {
+   "id": "L3a",
+   "text": "Stratégie marketing, identité visuelle, créations graphiques,",
+   "start": 8.4,
+   "duration": 3.605,
+   "end": 12.005
+  },
+  {
+   "id": "L3b",
+   "text": "vidéos publicitaires, réseaux sociaux, sites Internet et acquisition de clients.",
+   "start": 13.1,
+   "duration": 4.874,
+   "end": 17.974
+  },
+  {
+   "id": "L4",
+   "text": "Nous réunissons créativité, stratégie et expertise pour valoriser votre entreprise et développer votre visibilité.",
+   "start": 18.95,
+   "duration": 5.888,
+   "end": 24.838
+  },
+  {
+   "id": "L5",
+   "text": "Business Propulseur. Donnez une nouvelle dimension à votre communication !",
+   "start": 25.12,
+   "duration": 3.958,
+   "end": 29.078
+  }
+ ],
+ "words": [
+  {
+   "w": "Votre",
+   "t0": 0.0,
+   "t1": 0.56
+  },
+  {
+   "w": "entreprise",
+   "t0": 0.56,
+   "t1": 1.0
+  },
+  {
+   "w": "mérite",
+   "t0": 1.0,
+   "t1": 1.36
+  },
+  {
+   "w": "d",
+   "t0": 1.36,
+   "t1": 1.48
+  },
+  {
+   "w": "'être",
+   "t0": 1.48,
+   "t1": 1.56
+  },
+  {
+   "w": "vu,",
+   "t0": 1.56,
+   "t1": 1.86
+  },
+  {
+   "w": "reconnu",
+   "t0": 2.26,
+   "t1": 2.6
+  },
+  {
+   "w": "et",
+   "t0": 2.6,
+   "t1": 2.72
+  },
+  {
+   "w": "choisi.",
+   "t0": 2.72,
+   "t1": 3.06
+  },
+  {
+   "w": "Avec",
+   "t0": 3.78,
+   "t1": 4.06
+  },
+  {
+   "w": "Business",
+   "t0": 4.06,
+   "t1": 4.4
+  },
+  {
+   "w": "Propulseur,",
+   "t0": 4.4,
+   "t1": 5.1
+  },
+  {
+   "w": "donnez",
+   "t0": 5.42,
+   "t1": 5.7
+  },
+  {
+   "w": "une",
+   "t0": 5.7,
+   "t1": 5.76
+  },
+  {
+   "w": "nouvelle",
+   "t0": 5.76,
+   "t1": 5.94
+  },
+  {
+   "w": "dimension",
+   "t0": 5.94,
+   "t1": 6.42
+  },
+  {
+   "w": "à",
+   "t0": 6.42,
+   "t1": 6.66
+  },
+  {
+   "w": "votre",
+   "t0": 6.66,
+   "t1": 6.8
+  },
+  {
+   "w": "communication.",
+   "t0": 6.8,
+   "t1": 7.36
+  },
+  {
+   "w": "Strategie",
+   "t0": 8.32,
+   "t1": 8.96
+  },
+  {
+   "w": "marketing,",
+   "t0": 8.96,
+   "t1": 9.3
+  },
+  {
+   "w": "identité",
+   "t0": 9.9,
+   "t1": 10.3
+  },
+  {
+   "w": "visuelle,",
+   "t0": 10.3,
+   "t1": 10.7
+  },
+  {
+   "w": "création",
+   "t0": 11.14,
+   "t1": 11.42
+  },
+  {
+   "w": "graphique,",
+   "t0": 11.42,
+   "t1": 12.08
+  },
+  {
+   "w": "vidéo",
+   "t0": 12.6,
+   "t1": 13.44
+  },
+  {
+   "w": "publicitaire,",
+   "t0": 13.44,
+   "t1": 14.08
+  },
+  {
+   "w": "réseau",
+   "t0": 14.68,
+   "t1": 14.92
+  },
+  {
+   "w": "sociaux,",
+   "t0": 14.92,
+   "t1": 15.2
+  },
+  {
+   "w": "sites",
+   "t0": 15.78,
+   "t1": 15.92
+  },
+  {
+   "w": "internet",
+   "t0": 15.92,
+   "t1": 16.4
+  },
+  {
+   "w": "et",
+   "t0": 16.4,
+   "t1": 16.78
+  },
+  {
+   "w": "l",
+   "t0": 16.78,
+   "t1": 16.86
+  },
+  {
+   "w": "'acquisition",
+   "t0": 16.86,
+   "t1": 17.28
+  },
+  {
+   "w": "de",
+   "t0": 17.28,
+   "t1": 17.44
+  },
+  {
+   "w": "clients.",
+   "t0": 17.44,
+   "t1": 17.7
+  },
+  {
+   "w": "Nous",
+   "t0": 19.0,
+   "t1": 19.3
+  },
+  {
+   "w": "réunissons",
+   "t0": 19.3,
+   "t1": 19.68
+  },
+  {
+   "w": "créativité,",
+   "t0": 19.68,
+   "t1": 20.36
+  },
+  {
+   "w": "stratégie",
+   "t0": 20.82,
+   "t1": 21.28
+  },
+  {
+   "w": "et",
+   "t0": 21.28,
+   "t1": 21.42
+  },
+  {
+   "w": "expertise",
+   "t0": 21.42,
+   "t1": 21.78
+  },
+  {
+   "w": "pour",
+   "t0": 21.78,
+   "t1": 22.06
+  },
+  {
+   "w": "valoriser",
+   "t0": 22.06,
+   "t1": 22.5
+  },
+  {
+   "w": "votre",
+   "t0": 22.5,
+   "t1": 22.66
+  },
+  {
+   "w": "entreprise",
+   "t0": 22.66,
+   "t1": 23.16
+  },
+  {
+   "w": "et",
+   "t0": 23.16,
+   "t1": 23.4
+  },
+  {
+   "w": "développer",
+   "t0": 23.4,
+   "t1": 23.78
+  },
+  {
+   "w": "votre",
+   "t0": 23.78,
+   "t1": 23.96
+  },
+  {
+   "w": "visibilité.",
+   "t0": 23.96,
+   "t1": 24.64
+  },
+  {
+   "w": "Business",
+   "t0": 25.06,
+   "t1": 25.46
+  },
+  {
+   "w": "Propulseur,",
+   "t0": 25.46,
+   "t1": 26.2
+  },
+  {
+   "w": "donnez",
+   "t0": 26.6,
+   "t1": 26.96
+  },
+  {
+   "w": "une",
+   "t0": 26.96,
+   "t1": 27.04
+  },
+  {
+   "w": "nouvelle",
+   "t0": 27.04,
+   "t1": 27.22
+  },
+  {
+   "w": "dimension",
+   "t0": 27.22,
+   "t1": 27.76
+  },
+  {
+   "w": "à",
+   "t0": 27.76,
+   "t1": 27.98
+  },
+  {
+   "w": "votre",
+   "t0": 27.98,
+   "t1": 28.14
+  },
+  {
+   "w": "communication.",
+   "t0": 28.14,
+   "t1": 28.64
+  }
+ ]
+}

@@ -36,6 +36,26 @@ Composition par défaut : `Showreel` (storyboard : [`docs/STORYBOARD.md`](docs/S
 
 Boucle parfaite : la frame 899 est identique pixel pour pixel à la frame 0 (bloc électrique 160 px centré).
 
+## Film 30 s « Donnez une nouvelle dimension à votre communication ! »
+
+Composition `NouvelleDimension` — **1920 × 1080 · 60 FPS · 1800 frames · 30 s**, voix off française, musique et sound design originaux.
+Storyboard, voix off, bande-son, technique et points d'attention : [`docs/NOUVELLE-DIMENSION.md`](docs/NOUVELLE-DIMENSION.md).
+
+| Élément | Source |
+|---|---|
+| Composition | `src/dimension/NouvelleDimension.tsx` → scènes `SceneOpening` (S01-S02), `SceneServices` (S03-S04), `SceneFinale` (S05-S06) |
+| Signal Créatif (objet fil rouge) | `src/dimension/Signal.tsx` + géométrie morphable `src/dimension/lib.ts` |
+| Parallaxe 2.5D | `src/dimension/DepthImage.tsx` (WebGL2 + cartes de profondeur) |
+| Timeline | `src/dimension/timeline.ts` (repères calés sur la voix : `vo-timing.json`) |
+| Illustrations fournies | `public/assets/dimension/source/` (originaux) · `img/` (2560 px) · `depth/` · `logo-official.webp` |
+| Voix off | `src/dimension/voiceover.json` → `scripts/tools/voiceover.py` → `public/audio/voiceover/` |
+| Bande-son | `src/audio/soundtrack-dimension.html` → `npm run audio -- NouvelleDimension` (stem musique + mixage voix) |
+
+```bash
+npm run render -- NouvelleDimension
+npm run sheet -- NouvelleDimension
+```
+
 ## Architecture
 
 ```

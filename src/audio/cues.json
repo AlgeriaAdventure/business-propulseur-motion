@@ -71,5 +71,14 @@
     "engine": "webaudio",
     "source": "src/audio/soundtrack.html",
     "targetLufs": -14
+  },
+  "NouvelleDimension": {
+    "engine": "webaudio",
+    "source": "src/audio/soundtrack-dimension.html",
+    "duration": 30,
+    "musicLufs": -21,
+    "voiceover": "public/audio/voiceover/voiceover.wav",
+    "voiceLufs": -16,
+    "targetLufs": -14
   }
 }

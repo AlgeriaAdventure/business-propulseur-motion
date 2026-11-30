@@ -4,9 +4,10 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {SPEC} from './lib/spec.mjs';
+import {SPEC as DEFAULT_SPEC, specFor} from './lib/spec.mjs';
 
-export const verify = (file) => {
+export const verify = (file, id) => {
+  const SPEC = id ? specFor(id) : (Object.entries({NouvelleDimension: 1}).find(([k]) => file.includes(k)) ? specFor('NouvelleDimension') : DEFAULT_SPEC);
   if (!existsSync(file)) throw new Error(`Fichier introuvable : ${file}`);
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', file], {encoding: 'utf8'}));
   const v = probe.streams.find((x) => x.codec_type === 'video');

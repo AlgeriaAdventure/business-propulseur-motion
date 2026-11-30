@@ -20,7 +20,7 @@ const moments = custom
   ? custom.map((frame) => ({frame, label: ''}))
   : km.length
   ? km
-  : Array.from({length: COUNT}, (_, i) => ({frame: Math.round((i * 899) / (COUNT - 1)), label: ''}));
+  : Array.from({length: COUNT}, (_, i) => ({frame: Math.round((i * 899) / (COUNT - 1)), label: ''})); // défaut 15 s
 if (!custom && moments.length !== COUNT) console.warn(`! ${moments.length} temps forts définis (30 attendus).`);
 
 const dir = custom ? `previews/${id}-work` : `previews/${id}`;

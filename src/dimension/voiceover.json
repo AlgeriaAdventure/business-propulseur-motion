@@ -1,0 +1,71 @@
+{
+  "_doc": "Script voix off APPROUVÉ (texte exact). start = position (s) dans le film ; lengthScale = débit Piper (1 = défaut modèle, < 1 = plus rapide). La ligne 3 est découpée à la virgule pour se caler sur les scènes 03 et 04 (texte inchangé). Généré par scripts/tools/voiceover.py. Une ligne peut être découpée en parties (parts) au débit propre : le nom « Business Propulseur » est dit au débit naturel (1.0) pour une articulation nette ; la ponctuation et le texte restent ceux du script. Piper est stochastique : chaque ligne est synthétisée en plusieurs prises et la plus intelligible (score Whisper) est retenue, comme un casting de prises. Les WAV livrés sont la référence.",
+  "voice": {
+    "model": "fr_FR-upmc-medium",
+    "speaker": "pierre",
+    "pitchSemitones": -1,
+    "noiseScale": 0.5,
+    "noiseW": 0.4,
+    "takes": 4
+  },
+  "lines": [
+    {
+      "id": "L1",
+      "text": "Votre entreprise mérite d'être vue, reconnue et choisie.",
+      "start": 0.3,
+      "lengthScale": 0.88
+    },
+    {
+      "id": "L2",
+      "text": "Avec Business Propulseur, donnez une nouvelle dimension à votre communication.",
+      "start": 3.85,
+      "lengthScale": 0.86,
+      "parts": [
+        {
+          "text": "Avec Business Propulseur,",
+          "lengthScale": 0.98,
+          "gapAfter": 0.1
+        },
+        {
+          "text": "donnez une nouvelle dimension à votre communication.",
+          "lengthScale": 0.86
+        }
+      ]
+    },
+    {
+      "id": "L3a",
+      "text": "Stratégie marketing, identité visuelle, créations graphiques,",
+      "start": 8.4,
+      "lengthScale": 0.88
+    },
+    {
+      "id": "L3b",
+      "text": "vidéos publicitaires, réseaux sociaux, sites Internet et acquisition de clients.",
+      "start": 13.1,
+      "lengthScale": 0.86
+    },
+    {
+      "id": "L4",
+      "text": "Nous réunissons créativité, stratégie et expertise pour valoriser votre entreprise et développer votre visibilité.",
+      "start": 18.95,
+      "lengthScale": 0.85
+    },
+    {
+      "id": "L5",
+      "text": "Business Propulseur. Donnez une nouvelle dimension à votre communication !",
+      "start": 25.12,
+      "lengthScale": 0.88,
+      "parts": [
+        {
+          "text": "Business Propulseur.",
+          "lengthScale": 1.0,
+          "gapAfter": 0.15
+        },
+        {
+          "text": "Donnez une nouvelle dimension à votre communication !",
+          "lengthScale": 0.86
+        }
+      ]
+    }
+  ]
+}
